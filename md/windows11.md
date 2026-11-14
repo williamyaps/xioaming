@@ -1510,6 +1510,11 @@ Kalau lu langsung isi IP tanpa daftarin, nanti `Preferred DNS encryption` cuma a
 Add-DnsClientDohServerAddress -ServerAddress "1.2.3.4" -DohTemplate "https://dns.brahma.world/dns-query" -AllowFallbackToUdp $false -AutoUpgrade $true
 ```
 
+kalau salah isi mau timpa:
+``` powershell
+Set-DnsClientDohServerAddress -ServerAddress "185.228.136.191" -DohTemplate "https://dns1.techniverse.net/dns-query" -AllowFallbackToUdp $false -AutoUpgrade $true
+```
+
 Ganti `1.2.3.4` sama IP asli hasil `nslookup` tadi!
 
 ### 4. Balik ke dialog itu lagi
