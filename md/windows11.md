@@ -1822,7 +1822,16 @@ Markdown
 Format md:
 Markdown
 > [!NOTE]
-> Ini kotak biru, buat info biasa
+> Cek Daftar DoH di Sistem Operasi
+```
+> Get-DnsClientDohServerAddress
+```
+atau
+```
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers
+```
+
+> 
 
 > [!TIP]
 > Windows 11 doh secure dns:
