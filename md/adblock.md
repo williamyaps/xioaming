@@ -1,5 +1,3 @@
-Sudah gua rapikan, Bro, ini md-nya, Bro, tinggal copy paste ke blog atau Notepad lu, Bro.
-
 # Mengunci Mozilla Firefox dari Redirect Otomatis dan Fingerprinting
 
 Untuk mengunci Mozilla Firefox dari pengalihan halaman otomatis (redirect) dan pelacakan sidik jari perangkat (fingerprinting), buka tab baru, ketik `about:config` di bilah alamat, lalu ubah daftar preferensi inti di bawah ini sesuai tabel.
