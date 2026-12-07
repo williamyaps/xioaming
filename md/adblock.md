@@ -1,49 +1,53 @@
-Untuk mengunci Mozilla Firefox dari pengalihan halaman otomatis (redirect) dan pelacakan sidik jari perangkat (fingerprinting), buka tab baru, ketik about:config di bilah alamat, lalu ubah daftar preferensi inti di bawah ini sesuai tabel.
-Sebelum mengubah nilai apa pun, klik tombol Accept the Risk and Continue pada halaman peringatan Editor Konfigurasi Firefox, lalu ketik nama preferensi pada kolom pencarian di bagian atas. [1] (https://support.mozilla.org/id/kb/about-config-editor-firefox)
+Sudah gua rapikan, Bro, ini md-nya, Bro, tinggal copy paste ke blog atau Notepad lu, Bro.
 
-1. Pengaturan Anti-Redirect dan Anti-Pop-up
+# Mengunci Mozilla Firefox dari Redirect Otomatis dan Fingerprinting
 
-Pengaturan ini memutus rantai pengalihan tab tersembunyi (pop-under) yang sering dipicu saat tombol pemutar video atau area kosong di halaman diklik:
+Untuk mengunci Mozilla Firefox dari pengalihan halaman otomatis (redirect) dan pelacakan sidik jari perangkat (fingerprinting), buka tab baru, ketik `about:config` di bilah alamat, lalu ubah daftar preferensi inti di bawah ini sesuai tabel.
 
-Nama Preferensi (about:config) [1] (https://support.mozilla.org/en-US/questions/1327430)	Nilai Target	Fungsi Perlindungan
-accessibility.blockautorefresh
-	true	Mencegah halaman berpindah atau memuat ulang otomatis tanpa izin lewat bilah notifikasi di atas layar.
-dom.popup_allowed_events
-	click	Membatasi pembukaan tab baru hanya saat klik kiri murni terjadi, memblokir pemicu mouseup, mousedown, dan touchend.
-dom.disable_open_during_load
-	true	Memblokir jendela pop-up atau redirect yang langsung ditembakkan skrip saat halaman pertama kali dimuat.
-dom.block_multiple_popups
-	true	Mencegah satu klik memicu beberapa tab iklan atau pengalihan secara beruntun.
-browser.link.open_newwindow.restriction
-	0	Memaksa semua skrip window.open() terbuka sebagai tab biasa, bukan jendela tersembunyi di belakang layar.
-network.http.redirection-limit
-	5	Memutus rantai redirect berlapis (default 20) jika situs mencoba melempar alamat lewat banyak domain perantara.
+Sebelum mengubah nilai apa pun, klik tombol **Accept the Risk and Continue** pada halaman peringatan Editor Konfigurasi Firefox, lalu ketik nama preferensi pada kolom pencarian di bagian atas.
 
+## 1. Pengaturan Anti-Redirect dan Anti-Pop-up
 
-2. Pengaturan Anti-Fingerprinting dan Kebocoran Jalur
+Pengaturan ini memutus rantai pengalihan tab tersembunyi (pop-under) yang sering dipicu saat tombol pemutar video atau area kosong di halaman diklik.
 
-Pengaturan ini menyamarkan identitas perangkat keras, layar, serta mencegah kebocoran identitas jaringan di luar jalur DNS terenkripsi: [1] (https://www.firefox.com/en-US/features/block-fingerprinting/), [2] (https://www.youtube.com/watch?v=tkQGwp74r2Y&t=468)
+| Nama Preferensi (about:config) | Nilai Target | Fungsi Perlindungan |
+| --- | --- | --- |
+| `accessibility.blockautorefresh` | true | Mencegah halaman berpindah atau memuat ulang otomatis tanpa izin lewat bilah notifikasi di atas layar. |
+| `dom.popup_allowed_events` | click | Membatasi pembukaan tab baru hanya saat klik kiri murni terjadi, memblokir pemicu mouseup, mousedown, dan touchend. |
+| `dom.disable_open_during_load` | true | Memblokir jendela pop-up atau redirect yang langsung ditembakkan skrip saat halaman pertama kali dimuat. |
+| `dom.block_multiple_popups` | true | Mencegah satu klik memicu beberapa tab iklan atau pengalihan secara beruntun. |
+| `browser.link.open_newwindow.restriction` | 0 | Memaksa semua skrip window.open() terbuka sebagai tab biasa, bukan jendela tersembunyi di belakang layar. |
+| `network.http.redirection-limit` | 5 | Memutus rantai redirect berlapis (default 20) jika situs mencoba melempar alamat lewat banyak domain perantara. |
 
-Nama Preferensi (about:config) [1] (https://support.mozilla.org/en-US/kb/resist-fingerprinting), [2] (https://www.firefox.com/en-US/features/block-fingerprinting/), [3] (https://support.mozilla.org/en-US/kb/firefox-protection-against-fingerprinting), [4] (https://support.mozilla.org/id/kb/resist-fingerprinting), [5] (https://www.firefox.com/en-US/blog/fingerprinting-protections/?utm_source=syndication), [6] (https://www.youtube.com/watch?v=tkQGwp74r2Y), [7] (https://www.youtube.com/watch?v=tkQGwp74r2Y&t=468)	Nilai Target	Fungsi Perlindungan
-privacy.resistFingerprinting
-	true	Mengaktifkan perlindungan sidik jari penuh: menyamaratakan zona waktu ke UTC, memalsukan User-Agent, dan mengacak pembacaan Canvas.
-privacy.resistFingerprinting.letterboxing
-	true	Menambahkan bingkai abu-abu tipis di tepi halaman agar dimensi jendela tidak terbaca sebagai resolusi layar unik.
-privacy.fingerprintingProtection
-	true	Mengaktifkan perlindungan sidik jari modern Firefox di mode penjelajahan normal (termasuk penyamaran jumlah inti CPU dan font).
-webgl.disabled
-	true	Mematikan WebGL agar tipe kartu grafis dan driver GPU tidak bisa dipetakan oleh skrip pelacak.
-media.peerconnection.enabled
-	false	Mematikan WebRTC sepenuhnya untuk mencegah kebocoran IP lokal atau IP asli ISP melalui permintaan STUN.
-geo.enabled
-	false	Memblokir permintaan akses lokasi geografis perangkat dari semua situs.
-device.sensors.enabled
-	false	Menutup akses pembacaan sensor orientasi dan gerak perangkat.
+## 2. Pengaturan Anti-Fingerprinting dan Kebocoran Jalur
 
+Pengaturan ini menyamarkan identitas perangkat keras, layar, serta mencegah kebocoran identitas jaringan di luar jalur DNS terenkripsi.
 
-3. Pengunci DoH Strict Mode dan Dampak Pemakaian
+| Nama Preferensi (about:config) | Nilai Target | Fungsi Perlindungan |
+| --- | --- | --- |
+| `privacy.resistFingerprinting` | true | Mengaktifkan perlindungan sidik jari penuh: menyamaratakan zona waktu ke UTC, memalsukan User-Agent, dan mengacak pembacaan Canvas. |
+| `privacy.resistFingerprinting.letterboxing` | true | Menambahkan bingkai abu-abu tipis di tepi halaman agar dimensi jendela tidak terbaca sebagai resolusi layar unik. |
+| `privacy.fingerprintingProtection` | true | Mengaktifkan perlindungan sidik jari modern Firefox di mode penjelajahan normal (termasuk penyamaran jumlah inti CPU dan font). |
+| `webgl.disabled` | true | Mematikan WebGL agar tipe kartu grafis dan driver GPU tidak bisa dipetakan oleh skrip pelacak. |
+| `media.peerconnection.enabled` | false | Mematikan WebRTC sepenuhnya untuk mencegah kebocoran IP lokal atau IP asli ISP melalui permintaan STUN. |
+| `geo.enabled` | false | Memblokir permintaan akses lokasi geografis perangkat dari semua situs. |
+| `device.sensors.enabled` | false | Menutup akses pembacaan sensor orientasi dan gerak perangkat. |
 
-• Kunci DoH Tanpa Fallback: Ubah network.trr.mode menjadi 3 agar Firefox hanya memakai URL DoH kustommu (Brahma atau Techniverse) dan memutus koneksi seketika jika server sedang lambat, tanpa pernah bocor ke DNS polos ISP.
-• Efek Samping privacy.resistFingerprinting: Karena zona waktu browser disamaratakan ke UTC dan tampilan web dipaksa memakai tema terang bawaan untuk mencegah deteksi preferensi sistem, jam pada aplikasi web seperti WhatsApp Web atau kalender akan bergeser ke UTC selama opsi ini aktif. [1] (https://support.mozilla.org/en-US/kb/resist-fingerprinting)
-• Pengecualian WebGL: Jika kamu membuka situs pemetaan 3D atau gim berbasis browser yang gagal memuat kanvas, kembalikan webgl.disabled menjadi false dan andalkan pengacakan Canvas bawaan.
-Jika kamu tidak ingin memasukkan semua baris di atas satu per satu secara manual, apakah kamu mau saya buatkan skrip berkas user.js siap pakai tinggal tempel ke folder profil Firefox, atau sekalian aturan filter kustom uBlock Origin untuk mengunci pemutar video pihak ketiga?
+## 3. Pengunci DoH Strict Mode dan Dampak Pemakaian
+
+- **Kunci DoH Tanpa Fallback:** Ubah `network.trr.mode` menjadi `3` agar Firefox hanya memakai URL DoH kustommu (Brahma atau Techniverse) dan memutus koneksi seketika jika server sedang lambat, tanpa pernah bocor ke DNS polos ISP.
+- **Efek Samping privacy.resistFingerprinting:** Karena zona waktu browser disamaratakan ke UTC dan tampilan web dipaksa memakai tema terang bawaan untuk mencegah deteksi preferensi sistem, jam pada aplikasi web seperti WhatsApp Web atau kalender akan bergeser ke UTC selama opsi ini aktif.
+- **Pengecualian WebGL:** Jika kamu membuka situs pemetaan 3D atau gim berbasis browser yang gagal memuat kanvas, kembalikan `webgl.disabled` menjadi `false` dan andalkan pengacakan Canvas bawaan.
+
+Kalau kamu tidak ingin memasukkan semua baris di atas satu per satu secara manual, kamu bisa pakai skrip berkas `user.js` siap pakai tinggal tempel ke folder profil Firefox, atau sekalian aturan filter kustom uBlock Origin untuk mengunci pemutar video pihak ketiga.
+
+## Referensi
+
+- Editor Konfigurasi Firefox: https://support.mozilla.org/id/kb/about-config-editor-firefox
+- Pertanyaan about:config: https://support.mozilla.org/en-US/questions/1327430
+- Block Fingerprinting: https://www.firefox.com/en-US/features/block-fingerprinting/
+- Resist Fingerprinting: https://support.mozilla.org/en-US/kb/resist-fingerprinting
+- Firefox Protection Against Fingerprinting: https://support.mozilla.org/en-US/kb/firefox-protection-against-fingerprinting
+- Resist Fingerprinting (Indonesia): https://support.mozilla.org/id/kb/resist-fingerprinting
+- Blog Fingerprinting Protections: https://www.firefox.com/en-US/blog/fingerprinting-protections/
+- Video Penjelasan Fingerprinting, menit 7:48: https://youtu.be/tkQGwp74r2Y
