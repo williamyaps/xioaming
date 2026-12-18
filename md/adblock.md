@@ -50,29 +50,7 @@ Kalau kamu tidak ingin memasukkan semua baris di atas satu per satu secara manua
 - Blog Fingerprinting Protections: https://www.firefox.com/en-US/blog/fingerprinting-protections/
 - Video Penjelasan Fingerprinting, menit 7:48: https://youtu.be/tkQGwp74r2Y
 
-## Contoh buat dns berbeda untuk profile berbeda untuk windows 11:
-
-### Profile 1
-```bat
-"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" --disk-cache-dir="D:\ChromeCache" --source-shortcut-location=start-menu
-```
-
-⬇️
-
-> **DOH:** https://dns.brahma.world/dns-query  
-> **DOT:** dns.brahma.world
-
 ---
-
-### Profile 2
-```bat
-"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" --disk-cache-dir="D:\ChromeCache" --user-data-dir="D:\ChromeProfil2" --source-shortcut-location=start-menu
-```
-
-⬇️
-
-> **DOH:** https://dns1.techniverse.net/dns-query  
-> **DOT:** dns1.techniverse.net
 
 ## Contoh buat dns berbeda untuk profile berbeda untuk windows 11:
 
