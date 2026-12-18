@@ -94,3 +94,37 @@ flowchart TD
     linkStyle 0 stroke:#60a5fa,stroke-width:6px
     linkStyle 2 stroke:#38bdf8,stroke-width:6px
 ```
+
+---
+
+### Versi 1 - Telur Stadium
+Diagram telur di atas pakai bentuk `(["text"])`
+
+<details>
+<summary>Catatan Mermaid biar tidak lupa - klik buat buka</summary>
+
+| Bentuk | Code | Hasil |
+| :--- | :--- | :--- |
+| Telur stadium | `A(["text"])` | Oval panjang |
+| Kotak rounded | `A("text")` | Kotak sudut tumpul |
+| Kotak siku | `A["text"]` | Kotak tajam |
+
+| Karakter asli | Ganti jadi di Mermaid |
+| :--- | :--- |
+| Tanda kutip | `#34;` |
+| Backslash | `#92;` |
+| Kurung buka | `#40;` |
+| Kurung tutup | `#41;` |
+
+- `%%{init: {'flowchart': {'wrappingWidth': 700}}}%%` buat lebarkan kotak, biar text panjang tidak kepotong
+- `B ~~~ C` garis siluman, biar diagram turun ke bawah, tidak berdampingan
+- `classDef profil1 fill:#c7d2fe,stroke:#a5b4fc,color:#111827` buat warna kotak
+- `class A,B profil1` buat pasang warna ke kotak A dan B
+- `linkStyle 0 stroke:#60a5fa,stroke-width:6px` buat panah biru tebal, angka 0 itu panah pertama
+- `<br/>` buat turun baris di dalam kotak
+- Jangan pakai `&quot;` di Mermaid, itu bikin parse error berantakan
+
+</details>
+
+### Versi 2 - Kotak Rounded
+Diagram kotak di bawah pakai bentuk `("text")` plus `wrappingWidth 700`
