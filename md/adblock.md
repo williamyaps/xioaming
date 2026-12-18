@@ -72,3 +72,25 @@ flowchart TD
     linkStyle 0 stroke:#60a5fa,stroke-width:6px
     linkStyle 2 stroke:#38bdf8,stroke-width:6px
 ```
+
+## Contoh buat dns berbeda untuk profile berbeda untuk windows 11:
+
+```mermaid
+%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
+flowchart TD
+    A("#34;C:#92;Program Files #40;x86#41;#92;Google#92;Chrome#92;Application#92;chrome.exe#34;<br/>--disk-cache-dir=#34;D:#92;ChromeCache#34; --source-shortcut-location=start-menu")
+    B("DOH: https://dns.brahma.world/dns-query<br/>DOT: dns.brahma.world")
+    C("#34;C:#92;Program Files #40;x86#41;#92;Google#92;Chrome#92;Application#92;chrome.exe#34;<br/>--disk-cache-dir=#34;D:#92;ChromeCache#34; --user-data-dir=#34;D:#92;ChromeProfil2#34;<br/>--source-shortcut-location=start-menu")
+    D("DOH: https://dns1.techniverse.net/dns-query<br/>DOT: dns1.techniverse.net")
+
+    A --> B
+    B ~~~ C
+    C --> D
+
+    classDef profil1 fill:#c7d2fe,stroke:#a5b4fc,color:#111827
+    classDef profil2 fill:#a5f3fc,stroke:#67e8f9,color:#111827
+    class A,B profil1
+    class C,D profil2
+    linkStyle 0 stroke:#60a5fa,stroke-width:6px
+    linkStyle 2 stroke:#38bdf8,stroke-width:6px
+```
