@@ -55,6 +55,7 @@ Kalau kamu tidak ingin memasukkan semua baris di atas satu per satu secara manua
 ## Contoh buat dns berbeda untuk profile berbeda untuk windows 11:
 
 ```mermaid
+%%{init: {'flowchart': {'wrappingWidth': 700}}}%%
 flowchart TD
     A(["#34;C:#92;Program Files #40;x86#41;#92;Google#92;Chrome#92;Application#92;chrome.exe#34;<br/>--disk-cache-dir=#34;D:#92;ChromeCache#34;<br/>--source-shortcut-location=start-menu"])
     B(["DOH: https://dns.brahma.world/dns-query<br/>DOT: dns.brahma.world"])
