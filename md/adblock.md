@@ -52,23 +52,24 @@ Kalau kamu tidak ingin memasukkan semua baris di atas satu per satu secara manua
 
 ## Contoh buat dns berbeda untuk profile berbeda untuk windows 11:
 
-```mermaid
-flowchart TD
-    A["&quot;C:\Program Files (x86)\Google\Chrome\Application\chrome.exe&quot;<br/>--disk-cache-dir=&quot;D:\ChromeCache&quot; --source-shortcut-location=start-menu"]
-    B["DOH: https://dns.brahma.world/dns-query<br/>DOT: dns.brahma.world"]
-    C["&quot;C:\Program Files (x86)\Google\Chrome\Application\chrome.exe&quot;<br/>--disk-cache-dir=&quot;D:\ChromeCache&quot; --user-data-dir=&quot;D:\ChromeProfil2&quot;<br/>--source-shortcut-location=start-menu"]
-    D["DOH: https://dns1.techniverse.net/dns-query<br/>DOT: dns1.techniverse.net"]
-
-    A --> B
-    C --> D
-
-    click B href "https://dns.brahma.world/dns-query" _blank
-    click D href "https://dns1.techniverse.net/dns-query" _blank
-
-    classDef profil1 fill:#c7d2fe,stroke:#a5b4fc,color:#111827,rx:20,ry:20
-    classDef profil2 fill:#a5f3fc,stroke:#67e8f9,color:#111827,rx:20,ry:20
-    class A,B profil1
-    class C,D profil2
-    linkStyle 0 stroke:#60a5fa,stroke-width:6px
-    linkStyle 1 stroke:#38bdf8,stroke-width:6px
+### Profile 1
+```bat
+"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" --disk-cache-dir="D:\ChromeCache" --source-shortcut-location=start-menu
 ```
+
+⬇️
+
+> **DOH:** https://dns.brahma.world/dns-query  
+> **DOT:** dns.brahma.world
+
+---
+
+### Profile 2
+```bat
+"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" --disk-cache-dir="D:\ChromeCache" --user-data-dir="D:\ChromeProfil2" --source-shortcut-location=start-menu
+```
+
+⬇️
+
+> **DOH:** https://dns1.techniverse.net/dns-query  
+> **DOT:** dns1.techniverse.net
