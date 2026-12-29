@@ -423,3 +423,43 @@ Cara bacanya:
 - **URL naik banyak tapi domain tetap**: kemungkinan daftar sumber festival dan adat bertambah, itu isi, bukan ketergantungan.
 
 Paste hasil domain, hitungan URL, sama tabel token jaringan itu Bro. Dari situ kita tahu draf3 ini masih mandiri sebagai satu file, atau mulai nyantol ke luar.
+
+---
+
+Ini bukan ketergantungan luar Bro, ini daftar pustaka. Angkanya kelihatan meledak, token jaringannya yang membuktikan sebaliknya.
+
+URL unik naik 6 ke 60, diff-nya 54 => dan nol <=. Domain unik naik 2 ke 45, 43 domain baru, tidak ada domain lama yang hilang. Tetapi fetch, XMLHttpRequest, WebSocket, EventSource, sendBeacon, import, semuanya nol di dua draf. Script tetap 2, link tetap 0, img tetap 3, src http tetap 0, url CSS tetap 9. Artinya tidak ada satu pun dari 54 URL baru itu yang dimuat otomatis saat file dibuka. File-nya tetap mandiri offline, URL itu cuma referensi yang baru hidup kalau Bro klik.
+
+Isi domainnya juga cocok dengan function adatSrcs dan Bagian Tentang kemarin:
+
+- **Media Indonesia**: Antara Babel, Bali, Bengkulu, Detik, CNN Indonesia, Jakarta Post, Good News From Indonesia, Suara Surabaya.
+- **Media Asia dan dunia**: ABC News, Asia News Network, China Daily, SCMP, Malay Mail, The Star, Taipei Times, Tatler Asia, Timeout, Says.
+- **Akademik dan pemerintah**: CRCS UGM, Petra, Trisakti, Moestopo, NLB Singapura, Roots gov sg, info gov hk.
+- **Kuliner**: Michelin Guide, EatRight, WhatToCookToday, CKBK. Ini sumber makanan festival, bakcang dan kawan-kawan.
+- **Budaya Tionghoa**: budaya-tionghoa, China Highlights, TravelChinaGuide, Wikipedia, Wiktionary.
+
+Tiga catatan kecil dari daftar itu:
+
+- **williamyaps.blogspot.com** masuk sebagai domain baru di draf3. Blog Bro dikutip kura-kura jadi sumber, atau jadi kredit. Perlu lihat konteksnya, dia naruh di mana.
+- **wiki.neonvagabond.xyz** itu domain paling aneh di daftar, xyz dan tidak dikenal. Sumber festival dari wiki pribadi begitu perlu dicek isinya apa.
+- **en.wiktionary.com dan en.wiktionary.org** dua-duanya ada. Yang resmi itu org, yang com kemungkinan salah ketik atau redirect. Sama seperti budaya-tionghoa dan scmp yang muncul versi www dan non-www, daftar sumbernya belum dirapikan.
+
+href http statis cuma 1 di dua draf, jadi 60 URL itu hampir semuanya string di data JavaScript yang dirender jadi tautan saat panel dibuka. Makanya audit berikutnya keamanan tautannya: dibuka di tab baru atau tidak, pakai noopener atau tidak.
+
+```powershell
+Get-Url $a
+Show-Konteks2 $b 'williamyaps\.blogspot\.com' 200 200
+Show-Konteks2 $b 'neonvagabond' 200 200
+Show-Konteks2 $b '<script' 20 180
+$token4 = '_blank','noopener','noreferrer','window.open','javascript:'
+$token4 | ForEach-Object {
+  $p = '(?i)' + [regex]::Escape($_)
+  $x = [regex]::Matches($a, $p).Count
+  $y = [regex]::Matches($b, $p).Count
+  [PSCustomObject]@{Token=$_; Draf2=$x; Draf3=$y; Selisih=$y-$x}
+} | Format-Table -AutoSize
+```
+
+Get-Url $a itu buat lihat 6 URL dan 2 domain asal draf2, biar tahu fondasinya apa. Konteks blogspot dan neonvagabond buat vonis dua domain tadi. Konteks script buat memastikan 2 script itu inline semua, bukan library luar. Tabel token4 buat keamanan tautan sumbernya.
+
+Paste hasil itu Bro. Kalau _blank dan noopener naik seiring 54 URL baru, daftar pustakanya rapi dan aman. Kalau window.open naik tanpa noopener, itu tagihan berikutnya buat kura-kura.
