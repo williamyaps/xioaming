@@ -367,3 +367,59 @@ Compare-Object (Get-KonteksError $a) (Get-KonteksError $b) | Format-List
 ```
 
 Paste dua hasil itu. Habis itu kita naik layer berikutnya: diff URL dan fetch, buat memastikan draf3 tidak diam-diam nambah ketergantungan luar yang bisa mati di file lokal.
+
+---
+
+Console.error ketujuh itu lulus Bro, showCardImg-nya bagus tapi ada satu lubang kecil.
+
+Yang baru itu konteksnya: catch, lalu toast "Gagal membuat gambar" plus pesan errornya ke user, lalu if(window.console)console.error(e). Jadi user dikasih tahu, developer dikasih log, dan masih di-guard buat peramban tua. Itu penanganan error yang benar, bukan sisa debug. Diff-nya juga bersih, cuma satu =>, tidak ada <=, jadi enam console.error lama tetap di tempatnya.
+
+showCardImg modalnya juga rapi: judul di-esc, nama file di-esc, teksnya jelas, klik kanan atau tekan lama gambar lalu pilih simpan. Polanya konsisten sama showCopyBox di bawahnya, clipboard ditolak peramban, fallback textarea terpilih tekan Ctrl+C. Kura-kura memang mikirin jalan manual kalau otomatis gagal.
+
+Lubangnya di u kosong. Kalau toDataURL melempar error, misalnya canvas tercemar gambar cross-origin, catch kosongnya bikin u tetap "", lalu modal tetap buka dengan img src kosong dan teks menyuruh simpan gambar yang tidak ada. Padahal catch gambar utama tadi sudah benar pakai toast. Tagihannya kecil: sesudah try toDataURL, kalau u kosong, toast gagal membuat gambar dan jangan buka modal simpan. Satu if, selesai.
+
+Audit draf3 praktis tertutup Bro. Sekarang naik layer yang kemarin aku janjikan: URL dan fetch, memastikan tidak ada ketergantungan luar baru yang diam-diam masuk.
+
+```powershell
+function Get-Url($s) {
+  [regex]::Matches($s, 'https?://[^\s"''<>\)]+') |
+    ForEach-Object { $_.Value -replace '[.,;]+$', '' } |
+    Sort-Object -Unique
+}
+function Get-Domain($s) {
+  Get-Url $s | ForEach-Object { try { ([uri]$_).Host } catch {} } |
+    Sort-Object -Unique
+}
+"URL unik draf2: $(@(Get-Url $a).Count)"
+"URL unik draf3: $(@(Get-Url $b).Count)"
+"Domain unik draf2: $(@(Get-Domain $a).Count)"
+"Domain unik draf3: $(@(Get-Domain $b).Count)"
+Compare-Object (Get-Domain $a) (Get-Domain $b) | Format-Table -AutoSize
+$udiff = Compare-Object (Get-Url $a) (Get-Url $b)
+$udiff | Group-Object SideIndicator
+if (@($udiff).Count -le 40) { $udiff | Format-Table -AutoSize }
+```
+
+Jangan protes catch kosong di Get-Domain itu ya Bro, itu buat URL rusak yang gagal di-parse, kita sendiri baru saja memvonis catch begitu sah 😂
+
+Sekalian token jaringannya:
+
+```powershell
+$token3 = 'fetch(','XMLHttpRequest','WebSocket','EventSource','sendBeacon','import(','<script','<link','<img','src="http','href="http','url('
+$token3 | ForEach-Object {
+  $p = '(?i)' + [regex]::Escape($_)
+  $x = [regex]::Matches($a, $p).Count
+  $y = [regex]::Matches($b, $p).Count
+  [PSCustomObject]@{Token=$_; Draf2=$x; Draf3=$y; Selisih=$y-$x}
+} | Format-Table -AutoSize
+```
+
+Cara bacanya:
+
+- **Domain baru =>**: ada pihak luar baru yang dihubungi atau dirujuk draf3, wajib tahu itu API, CDN, font, atau cuma tautan sumber di teks Tentang.
+- **Domain hilang <=**: ketergantungan dicabut, atau fitur yang memakai domain itu ikut hilang.
+- **fetch naik tapi domain tetap**: endpoint lama dipakai lebih banyak, biasanya wajar.
+- **script atau link naik**: library atau font luar baru, ini yang bahaya buat file lokal offline.
+- **URL naik banyak tapi domain tetap**: kemungkinan daftar sumber festival dan adat bertambah, itu isi, bukan ketergantungan.
+
+Paste hasil domain, hitungan URL, sama tabel token jaringan itu Bro. Dari situ kita tahu draf3 ini masih mandiri sebagai satu file, atau mulai nyantol ke luar.
