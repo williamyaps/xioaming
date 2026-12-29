@@ -145,4 +145,49 @@ Selain Worker dan jieqi, hitung juga TODO, FIXME, placeholder, dummy, console.lo
 
 Catatan RAM Bro juga aku luruskan sedikit. File 1,3 juta karakter itu di RAM cuma beberapa MB, Get-Content -Raw masih aman banget. Select-String per file baru perlu kalau file sudah puluhan MB.
 
-Mau aku tuliskan tambahan ini dalam format markdown siap tempel ke powershell.md Bro, urut dari hash sampai daftar function hilang dan baru?
+---
+
+Hasil Compare-Object-nya yang penting:
+
+- **1032 baris =>**: hanya ada di draf3.
+- **25 baris <=**: hanya ada di draf2.
+
+Artinya draf3 menambah jauh lebih banyak daripada menghapus. Tetapi hati-hati, satu baris yang diubah dihitung satu hilang dan satu baru, jadi 25 itu bukan 25 function disunat. fc.exe membuktikannya di layar Bro: baris tema kosmik dan porselen cuma ganti warna --tx3 dan --good, itu penyesuaian kontras. Lalu ada tambahan @media buat tombol .seg .btn jadi min-height 44px di layar sentuh. Itu perbaikan aksesibilitas, bukan sunat.
+
+Sekarang masuk token anti-kibul. Kalau $a dan $b masih hidup di sesi PowerShell yang sama, langsung jalankan ini:
+
+```powershell
+$token = 'TODO','FIXME','placeholder','placeholder=','dummy','console.log','console.warn','console.error','alert('
+$token | ForEach-Object {
+  $p = '(?i)' + [regex]::Escape($_)
+  $x = [regex]::Matches($a, $p).Count
+  $y = [regex]::Matches($b, $p).Count
+  [PSCustomObject]@{Token=$_; Draf2=$x; Draf3=$y; Selisih=$y-$x}
+} | Format-Table -AutoSize
+```
+
+Tanda (?i) itu supaya TODO, todo, dan Todo semua kehitung, tidak bisa sembunyi pakai huruf kecil. Kalau sesi PowerShell-nya sudah ditutup, muat ulang dulu $a dan $b pakai Get-Content -Raw seperti catatan Bro.
+
+Cara baca hasilnya nanti:
+
+- **TODO dan FIXME naik**: utang yang diakui sendiri di dalam kode, panelnya belum selesai.
+- **dummy naik**: ada data palsu, ini yang paling bau kulit.
+- **placeholder naik**: jangan langsung vonis, karena placeholder= di kolom input itu sah. Makanya aku pisah dua baris. Kalau placeholder total naik sama persis dengan placeholder=, itu wajar, artinya ada input baru. Kalau placeholder total naik lebih banyak, selisihnya itu yang mencurigakan.
+- **console.log naik**: sisa debug tertinggal di file produksi.
+- **alert( naik**: fitur belum punya tampilan beneran, masih pakai jalan pintas. Aku tulis alert( bukan alert saja, supaya class CSS bernama .alert tidak ikut kehitung.
+
+Kalau ada yang selisihnya positif selain placeholder=, jangan cuma hitung, lihat konteksnya. Baris di file ini raksasa, Select-String akan membanjiri layar, jadi pakai potongan 160 karakter di sekitar temuan:
+
+```powershell
+function Show-Konteks($s, $pola) {
+  [regex]::Matches($s, $pola) | ForEach-Object {
+    $awal = [Math]::Max(0, $_.Index - 60)
+    $panjang = [Math]::Min(160, $s.Length - $awal)
+    $s.Substring($awal, $panjang)
+    '---'
+  }
+}
+Show-Konteks $b '(?i)TODO|FIXME|dummy|console\.log|alert\(' | Select-Object -First 20
+```
+
+Jalankan tabel tokennya dulu Bro, screenshot hasilnya ke sini. Dari selisihnya kita vonis bareng, panel baru draf3 itu isi beneran atau cuma kulit.
