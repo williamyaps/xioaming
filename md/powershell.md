@@ -128,7 +128,13 @@ Yang pertama ukuran byte di disk, yang kedua jumlah karakter. Di file Saptajam y
 Di PowerShell, kata diff itu alias Compare-Object, bukan git diff. Kalau mau diff baris beneran:
 
 ```powershell
-git diff --no-index --stat -- .\Saptajam-7-Jam-V1-Claude-draf2.html .\Saptajam-7-Jam-V1-Claude-draf3.html
+$diff = Compare-Object (Get-Content .\Saptajam-7-Jam-V1-Claude-draf2.html) (Get-Content .\Saptajam-7-Jam-V1-Claude-draf3.html)
+$diff | Group-Object SideIndicator
+```
+
+atau:
+```
+fc.exe /n .\Saptajam-7-Jam-V1-Claude-draf2.html .\Saptajam-7-Jam-V1-Claude-draf3.html
 ```
 
 Stat saja dulu, jangan langsung diff penuh. File 1,3 juta karakter dengan baris raksasa, diff penuhnya bisa banjir dan tidak terbaca. Exit code 1 dari git diff itu normal, artinya memang ada perbedaan, bukan error.
