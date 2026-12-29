@@ -331,3 +331,39 @@ Compare-Object (Get-Panah $a) (Get-Panah $b) | Format-Table -AutoSize
 ```
 
 Paste konteks W.bodies sama hasil Get-Panah itu Bro. Dua itu yang menentukan utang terakhir draf3: planet hilang diam-diam atau tidak, dan arrow bernama ada yang disunat atau tidak.
+
+---
+
+Dua-duanya kabar baik Bro, dengan satu utang kecil.
+
+**W.bodies itu bukan duplikat.** Pola kita ketemu dua kali dalam satu blok yang sama: push pertama di dalam try, push kedua di else. Strukturnya begini: W.bodies dikosongkan, kalau AE ada, loop SKYALL satu per satu, tiap benda dibungkus try sendiri. Kalau AE tidak ada, fallback push Sun dan Moon saja. Itu degradasi anggun, dan catch-nya per planet, bukan seluruh langit. Satu planet gagal, planet lain tetap tampil. Vonis kemarin yang paling buruk tidak terbukti.
+
+Utang kecilnya tinggal diamnya. Kalau skyLonGeo melempar error buat satu benda, benda itu hilang tanpa jejak. Lebih sayang lagi, kalau skyRetro yang melempar error, lon yang sudah berhasil dihitung ikut batal ke-push, planetnya hilang padahal datanya ada. Dan kalau AE ada tapi gagal total, W.bodies kosong, fallback Sun Moon tidak jalan karena fallback-nya cuma buat AE tidak ada. Tagihannya nanti satu kalimat: catch per benda boleh tetap, tapi kasih console.error pakai nama bendanya, retro gagal jangan membatalkan lon, dan bodies kosong jatuh ke fallback Sun Moon.
+
+**showCardImg rantainya bagus.** saveBlob coba download lewat createObjectURL, gagal dia return false, lalu showCardImg tampilkan gambar di modal buat simpan manual. Title baru di draf3 juga di-esc sebelum masuk HTML, aman. Yang belum kelihatan cuma isi modalnya, konteks kita kepotong di p class small mute. Kalau toDataURL gagal dan u kosong, modalnya ngasih pesan atau nampilin gambar rusak, itu belum terbukti.
+
+**Get-Panah: 26 =>, nol <=.** Arrow bernama baru 26, kelompok mb 11, adat 3, pf 2, sisanya band, fest, shio, sunSignAt. Tidak ada arrow bernama yang hilang. Catatan jujurnya, nama generik seperti done, nav, nm itu kemungkinan const lokal di dalam function, dan Sort-Object -Unique menggabungkan nama sama dari scope berbeda. Jadi ini audit level nama, bukan level scope. Tetap saja nol hilang.
+
+Ringkasan audit draf3 sampai sini:
+
+- **Function bernama**: tambah 51, hilang 0.
+- **Id panel**: tambah 8, hilang 0.
+- **Arrow bernama**: tambah 26, hilang 0.
+- **TODO, FIXME, dummy, console.log, alert(**: nol semua.
+- **Catch kosong baru**: 6, lima defensif UI yang sah, satu per planet yang isolasinya benar tapi diam.
+- **Worker**: masih 0, Langit belum gilirannya, utang tercatat buat sesi baru.
+
+Tutup dua sisa kecil dulu Bro, isi modal showCardImg dan console.error ketujuh yang dari kemarin belum dibedah:
+
+```powershell
+Show-Konteks2 $b 'function showCardImg' 50 700
+function Get-KonteksError($s) {
+  [regex]::Matches($s, 'console\.error') | ForEach-Object {
+    $awal = [Math]::Max(0, $_.Index - 80)
+    ($s.Substring($awal, [Math]::Min(200, $s.Length - $awal)) -replace '\s+', ' ').Trim()
+  }
+}
+Compare-Object (Get-KonteksError $a) (Get-KonteksError $b) | Format-List
+```
+
+Paste dua hasil itu. Habis itu kita naik layer berikutnya: diff URL dan fetch, buat memastikan draf3 tidak diam-diam nambah ketergantungan luar yang bisa mati di file lokal.
