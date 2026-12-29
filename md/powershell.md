@@ -242,4 +242,44 @@ Satu catatan jujur: Get-Fungsi ini hanya menangkap function bernama. Kalau kura-
 [regex]::Matches($b, '=>').Count
 ```
 
-Jalankan langkah 1 dan 2 itu Bro, paste hasilnya ke sini. Dari daftar <= itu kita tahu persis ada yang disunat atau tidak, pakai nama, bukan pakai perasaan.
+---
+
+Nah ini vonisnya jelas Bro: nol tanda <= di function dan nol tanda <= di id. Tidak ada function bernama yang hilang, tidak ada id panel yang hilang dari draf2 ke draf3. Debat sunat untuk draf3 selesai, pakai daftar nama, bukan perasaan.
+
+Yang bertambah juga bukan panel kulit acak, namanya spesifik semua:
+
+- **51 function baru**: kelompok mb paling banyak, itu almanac bulanan, cocok dengan id baru mbln dan mthn. Lalu adat dan fest buat festival adat, band buat pita shio, unsur, DM, YY, pf dan profile buat profil, taiSui, westPair, wxPair. Ini isi domain beneran.
+- **8 id baru**: bl-dh, bl-live, bl-pgs, bl-print, bl-sh, bl-ttl, mbln, mthn. Semuanya seputar tampilan bulanan dan print.
+- **Arrow => naik 628 ke 751**: tambah 123. Ini lubang audit kita, karena arrow function anonim tidak punya nama buat dibandingkan. Kenaikan sebesar itu wajar seiring 51 function baru, isinya callback render dan listener, tapi tetap belum teraudit namanya.
+
+Temuan yang jadi catatan bukan sunat, tapi ini: catch kosong naik dari 18 ke 24, tambah 6. Itu error yang ditangkap lalu ditelan tanpa jejak. Sebagian catch kosong itu sah, misalnya localStorage di mode private, clipboard, atau focus elemen. Yang bahaya kalau catch kosong membungkus fetch, hitungan kalender, atau render panel, karena panel bisa kosong dan user tidak dikasih tahu apa-apa. Konteksnya yang menentukan vonis, jadi 6 yang baru itu perlu diisolasi:
+
+```powershell
+function Get-CatchKosong($s) {
+  [regex]::Matches($s, 'catch\s*(\([^)]*\))?\s*\{\s*\}') | ForEach-Object {
+    $awal = [Math]::Max(0, $_.Index - 120)
+    ($s.Substring($awal, $_.Index - $awal) -replace '\s+', ' ').Trim()
+  }
+}
+$cdiff = Compare-Object (Get-CatchKosong $a) (Get-CatchKosong $b)
+$cdiff | Group-Object SideIndicator
+$cdiff | Format-List
+```
+
+Itu mengambil 120 karakter sebelum tiap catch kosong, lalu membandingkan draf2 lawan draf3. Catatan jujurnya: kalau kode di sekitar catch lama berubah, dia bisa muncul berpasangan <= dan =>, itu konteks berubah, bukan catch baru. Yang murni => tanpa pasangan mirip, itu 6 barunya.
+
+Sekalian tutup lubang arrow bernama:
+
+```powershell
+function Get-Panah($s) {
+  [regex]::Matches($s, '(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>') |
+    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+}
+Compare-Object (Get-Panah $a) (Get-Panah $b) | Format-Table -AutoSize
+```
+
+Itu menangkap const nama = () => dan sejenisnya. Kalau di situ juga nol <=, berarti tidak ada arrow bernama yang disunat.
+
+Satu peningkatan ketelitian buat catatan Bro: Compare-Object di PowerShell itu bawaan tidak peka huruf besar kecil, sedangkan JavaScript peka. Function Foo dan foo itu dua function berbeda di JavaScript, tapi dianggap sama oleh diff kita. Mode ketatnya tinggal tambah -CaseSensitive di Compare-Object dan di Sort-Object -Unique.
+
+Jalankan isolasi catch kosong dan diff panah itu Bro, paste hasilnya. Dari konteks 6 catch baru itu kita vonis, kura-kura lagi defensif wajar atau lagi menelan error biar kelihatan mulus.
