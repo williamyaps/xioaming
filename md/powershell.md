@@ -190,4 +190,56 @@ function Show-Konteks($s, $pola) {
 Show-Konteks $b '(?i)TODO|FIXME|dummy|console\.log|alert\(' | Select-Object -First 20
 ```
 
-Jalankan tabel tokennya dulu Bro, screenshot hasilnya ke sini. Dari selisihnya kita vonis bareng, panel baru draf3 itu isi beneran atau cuma kulit.
+Hasil ini bersih Bro, dan bersihnya konsisten di dua draf, bukan cuma draf3 yang dipoles.
+
+- **TODO, FIXME, dummy, console.log, console.warn, alert(** : nol di draf2, nol di draf3.
+- **placeholder 5, placeholder= 5**: semua placeholder itu atribut kolom input, tidak ada satu pun placeholder teks mencurigakan.
+- **console.error 6 naik ke 7**: ini satu-satunya gerakan, selisih +1.
+
+Show-Konteks Bro kosong itu bukan error. Pola yang kita pasang memang tidak memasukkan console.error, jadi tidak ada yang ketemu. Justru itu membuktikan fungsi konteksnya jalan jujur.
+
+Next-nya dua langkah Bro.
+
+**1. Bedah console.error ketujuh itu**
+
+console.error bukan dosa, itu rem. Yang perlu dicek isinya: error ditangani dan user dikasih tahu, atau error ditelan diam-diam.
+
+```powershell
+Show-Konteks $b 'console\.error'
+[regex]::Matches($a, 'catch\s*(\([^)]*\))?\s*\{\s*\}').Count
+[regex]::Matches($b, 'catch\s*(\([^)]*\))?\s*\{\s*\}').Count
+```
+
+Perintah pertama menampilkan konteks 7 console.error di draf3. Dua perintah berikutnya menghitung catch kosong, yaitu error yang ditangkap lalu dibuang tanpa jejak. Kalau catch kosong nol, penanganan errornya sehat.
+
+**2. Daftar function dan id hilang atau baru**
+
+Token bersih itu syarat perlu, belum cukup. Bukti sunat atau tidak sunat ada di daftar nama ini:
+
+```powershell
+function Get-Fungsi($s) {
+  [regex]::Matches($s, 'function\s+([A-Za-z_$][\w$]*)') |
+    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+}
+function Get-Id($s) {
+  [regex]::Matches($s, 'id="([^"]+)"') |
+    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+}
+$fdiff = Compare-Object (Get-Fungsi $a) (Get-Fungsi $b)
+$fdiff | Group-Object SideIndicator
+$fdiff | Format-Table -AutoSize
+$idiff = Compare-Object (Get-Id $a) (Get-Id $b)
+$idiff | Group-Object SideIndicator
+$idiff | Format-Table -AutoSize
+```
+
+Cara bacanya sama seperti diff baris kemarin. Tanda <= artinya nama itu hanya ada di draf2, hilang di draf3, itu calon sunat yang wajib ditagih ke kura-kura. Tanda => artinya nama baru di draf3. Kalau <= di function dan id dua-duanya nol, debat sunat selesai, tidak ada yang hilang, draf3 murni menambah.
+
+Satu catatan jujur: Get-Fungsi ini hanya menangkap function bernama. Kalau kura-kura pakai arrow function const nama = () =>, itu tidak tertangkap. Makanya sekalian hitung token => di kedua draf, buat tahu seberapa besar lubangnya:
+
+```powershell
+[regex]::Matches($a, '=>').Count
+[regex]::Matches($b, '=>').Count
+```
+
+Jalankan langkah 1 dan 2 itu Bro, paste hasilnya ke sini. Dari daftar <= itu kita tahu persis ada yang disunat atau tidak, pakai nama, bukan pakai perasaan.
