@@ -70,3 +70,73 @@ $b = Get-Content .\Saptajam-7-Jam-V1-Claude-draf3.html -Raw
 ```
 
 Kalau semua itu juga 0, baru vonisnya lengkap: draf3 tidak pakai web worker dan tidak pakai lazy load sama sekali.
+
+---
+
+Ringkasan Bro di powershell.md itu sudah benar fondasinya: ukuran, hitung token, catatan RAM, dan cek klik tab sebelum vonis disunat. Yang masih kurang itu bukti paling kerasnya. Token naik turun itu petunjuk, daftar function hilang dan baru itu bukti.
+
+Ini comment tambahan aku, urut dari yang paling wajib ditambah ke catatan Bro.
+
+**1. Hash dulu, sebelum apa pun**
+
+```powershell
+Get-FileHash .\Saptajam-7-Jam-V1-Claude-draf2.html -Algorithm SHA256
+Get-FileHash .\Saptajam-7-Jam-V1-Claude-draf3.html -Algorithm SHA256
+```
+
+Hash beda berarti file memang berubah. Hash sama berarti file identik, tidak usah debat. Catat hash tiap draf, itu sidik jarinya.
+
+**2. Daftar function hilang dan baru, ini vonis sunat paling kuat**
+
+```powershell
+function Get-Fungsi($s) {
+  [regex]::Matches($s, 'function\s+([A-Za-z_$][\w$]*)') |
+    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+}
+Compare-Object (Get-Fungsi $a) (Get-Fungsi $b)
+```
+
+Hasilnya dua arah. Tanda panah ke kiri artinya function cuma ada di draf2, hilang di draf3, itu calon sunat. Panah ke kanan artinya function baru di draf3. Token function naik 409 ke 460 itu belum membuktikan apa-apa, bisa saja 60 function baru masuk dan 9 function lama hilang diam-diam. Daftar nama ini yang menangkapnya.
+
+**3. Daftar id panel hilang dan baru**
+
+```powershell
+function Get-Id($s) {
+  [regex]::Matches($s, 'id="([^"]+)"') |
+    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+}
+Compare-Object (Get-Id $a) (Get-Id $b)
+```
+
+Panel yang hilang dari layar biasanya id-nya ikut hilang dari file. Kalau id masih ada tapi panel tidak muncul, berarti masalahnya render atau selector, bukan disunat. Ini pasangan teknis dari catatan Bro soal cek klik tab.
+
+**4. Tambah kolom selisih di tabel token Bro**
+
+Tabel Bro sekarang cuma draf2 dan draf3, mata harus hitung sendiri. Tambah satu kolom selisih, yang minus langsung kelihatan merah di kepala. Sekalian ingat, hitungan regex Bro itu case sensitive, jadi jieqi huruf kecil dan Jieqi huruf besar dihitung terpisah. Kalau mau total semua, tambahkan (?i) di depan pola.
+
+**5. Byte lawan karakter**
+
+```powershell
+(Get-Item .\Saptajam-7-Jam-V1-Claude-draf3.html).Length
+$b.Length
+```
+
+Yang pertama ukuran byte di disk, yang kedua jumlah karakter. Di file Saptajam yang penuh hanzi, byte pasti lebih besar dari karakter karena hanzi UTF-8 makan 3 byte. Selisihnya memberi tahu seberapa padat hanzi di file itu.
+
+**6. Git diff, tapi hati-hati nama diff**
+
+Di PowerShell, kata diff itu alias Compare-Object, bukan git diff. Kalau mau diff baris beneran:
+
+```powershell
+git diff --no-index --stat -- .\Saptajam-7-Jam-V1-Claude-draf2.html .\Saptajam-7-Jam-V1-Claude-draf3.html
+```
+
+Stat saja dulu, jangan langsung diff penuh. File 1,3 juta karakter dengan baris raksasa, diff penuhnya bisa banjir dan tidak terbaca. Exit code 1 dari git diff itu normal, artinya memang ada perbedaan, bukan error.
+
+**7. Token anti kibul**
+
+Selain Worker dan jieqi, hitung juga TODO, FIXME, placeholder, dummy, console.log, dan alert. Function bertambah tapi placeholder ikut bertambah itu tanda panelnya cuma kulit.
+
+Catatan RAM Bro juga aku luruskan sedikit. File 1,3 juta karakter itu di RAM cuma beberapa MB, Get-Content -Raw masih aman banget. Select-String per file baru perlu kalau file sudah puluhan MB.
+
+Mau aku tuliskan tambahan ini dalam format markdown siap tempel ke powershell.md Bro, urut dari hash sampai daftar function hilang dan baru?
