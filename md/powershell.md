@@ -283,3 +283,51 @@ Itu menangkap const nama = () => dan sejenisnya. Kalau di situ juga nol <=, bera
 Satu peningkatan ketelitian buat catatan Bro: Compare-Object di PowerShell itu bawaan tidak peka huruf besar kecil, sedangkan JavaScript peka. Function Foo dan foo itu dua function berbeda di JavaScript, tapi dianggap sama oleh diff kita. Mode ketatnya tinggal tambah -CaseSensitive di Compare-Object dan di Sort-Object -Unique.
 
 Jalankan isolasi catch kosong dan diff panah itu Bro, paste hasilnya. Dari konteks 6 catch baru itu kita vonis, kura-kura lagi defensif wajar atau lagi menelan error biar kelihatan mulus.
+
+---
+
+Ini hasil isolasinya bersih Bro, dan vonisnya tidak seburuk angka 24 itu.
+
+Diff catch kosongnya 8 => dan 2 <=, net +6, cocok dengan hitungan 18 ke 24. Tetapi 2 dari yang => itu bukan catch baru, itu pasangan konteks berubah:
+
+- **ALM_HOOKS**: catch focus lama yang dulu nempel di hook almBody, sekarang konteksnya berubah karena mekanismenya diganti jadi ALM_HOOKS.forEach. Catch-nya sama, bungkusnya yang baru.
+- **showCardImg**: catch toDataURL yang sama, konteksnya berubah karena function-nya nambah parameter title. Itu juga bukti showCardImg ditingkatkan di draf3, bukan disunat.
+
+Sisa 6 yang beneran baru, klasifikasinya begini:
+
+- **4 catch focus**: adtg, btns, mstep, dan focus preventScroll. Ini sah Bro. Ini kerjaan keepUI, menjaga fokus keyboard saat panel di-render ulang. Ada _jqFoc, roving tabIndex 0 dan -1, cek detail===0 buat bedakan klik keyboard lawan mouse. Kura-kura serius soal navigasi keyboard, catch kosong di focus itu defensif wajar, elemen bisa saja sudah lepas dari DOM.
+- **1 catch selectionStart**: sah juga. Akses selectionStart di input tipe tertentu bisa melempar error, jadi dibungkus try itu benar.
+- **1 catch W.bodies.push**: ini satu-satunya yang perlu dibedah. Isinya hitungan langit, sign dari Math.floor(lon/30), deg dari lon%30, retro dari skyRetro(k,ms). Dia sudah guard typeof skyRetro, tetapi kalau skyRetro-nya sendiri melempar error, seluruh push gagal dan satu benda langit hilang diam-diam, bukan cuma retro-nya jadi false.
+
+Jadi dari 6 catch baru, 5 defensif UI yang wajar, 1 hitungan langit yang mencurigakan. Bukan menelan error biar kelihatan mulus, kecuali yang W.bodies itu.
+
+Bedah yang satu itu pakai konteks lebih lebar, karena Show-Konteks kita cuma 160 karakter:
+
+```powershell
+function Show-Konteks2($s, $pola, $sebelum=300, $sesudah=200) {
+  [regex]::Matches($s, $pola) | ForEach-Object {
+    $awal = [Math]::Max(0, $_.Index - $sebelum)
+    $panjang = [Math]::Min($sebelum + $sesudah, $s.Length - $awal)
+    $s.Substring($awal, $panjang)
+    '---'
+  }
+}
+Show-Konteks2 $b 'W\.bodies\.push'
+Show-Konteks2 $b 'function showCardImg'
+```
+
+Yang pertama buat lihat try-nya membungkus apa saja, loop per planet atau seluruh langit sekaligus. Kalau per planet, catch kosong itu isolasi, satu planet gagal yang lain tetap tampil, masih bisa diterima asal dikasih console.error. Kalau seluruh langit dalam satu try, satu error mengosongkan semuanya diam-diam, itu yang wajib ditagih.
+
+Yang kedua buat lihat sesudah catch toDataURL itu ada fallback atau tidak. Kalau u kosong lalu ada pesan ke user, sah. Kalau diam saja, tombol simpan kartu bisa mati tanpa penjelasan.
+
+Get-Panah kemarin juga belum Bro jalanin. Sekalian saja sesudah dua konteks itu:
+
+```powershell
+function Get-Panah($s) {
+  [regex]::Matches($s, '(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>') |
+    ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+}
+Compare-Object (Get-Panah $a) (Get-Panah $b) | Format-Table -AutoSize
+```
+
+Paste konteks W.bodies sama hasil Get-Panah itu Bro. Dua itu yang menentukan utang terakhir draf3: planet hilang diam-diam atau tidak, dan arrow bernama ada yang disunat atau tidak.
